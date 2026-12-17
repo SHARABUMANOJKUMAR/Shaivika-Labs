@@ -1,0 +1,208 @@
+:root {
+  color-scheme: light;
+
+  /* Brand Blues (Matched to Shaivika Labs Showcase Reference) */
+  --navy-deepest: #041538;
+  --navy-dark: #071e4b;
+  --navy-text: #0c2146;
+  --navy-sub: #223b66;
+  --blue-primary: #146ef5;
+  --blue-primary-dark: #0a4fd6;
+  --blue-bright: #1c88ff;
+  --blue-cyan: #2cc7ff;
+  --blue-soft: #dae9ff;
+  --blue-tint: #eef5ff;
+  --blue-ice: #f6faff;
+
+  /* Surfaces & Glassmorphism */
+  --bg-sky-hero: linear-gradient(145deg, #f6faff 0%, #e4f0ff 48%, #d2e6ff 100%);
+  --bg-page-canvas: linear-gradient(180deg, #f3f8ff 0%, #e9f2ff 50%, #dfecff 100%);
+  --bg-section-alt-1: linear-gradient(180deg, #e9f2ff 0%, #f4f9ff 100%);
+  --bg-section-alt-2: linear-gradient(180deg, #f4f9ff 0%, #e4f0ff 100%);
+  --bg-section-alt-3: linear-gradient(180deg, #e4f0ff 0%, #eef5ff 100%);
+  --bg-auth-left: linear-gradient(155deg, #eef6ff 0%, #d4e8ff 55%, #bedbff 100%);
+  --bg-auth-right: rgba(255, 255, 255, 0.94);
+  --bg-sidebar: linear-gradient(180deg, #071a43 0%, #092660 55%, #0d3785 100%);
+  --bg-dash-main: linear-gradient(155deg, #f5f9ff 0%, #eaf2ff 60%, #e0edff 100%);
+  --bg-footer: linear-gradient(95deg, #041436 0%, #08245c 52%, #0a3178 100%);
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-border-strong: #ffffff;
+  --glass-border-blue: rgba(20, 110, 245, 0.16);
+
+  /* Interactive & Subtle Surface Tokens */
+  --surface-nav-pill: rgba(255, 255, 255, 0.74);
+  --surface-nav-scrolled: rgba(244, 249, 255, 0.84);
+  --surface-pill-btn: rgba(255, 255, 255, 0.88);
+  --surface-pill-hover: #ffffff;
+  --surface-tile: rgba(255, 255, 255, 0.72);
+  --surface-tile-hover: #ffffff;
+  --surface-tile-border: rgba(255, 255, 255, 0.94);
+  --surface-subtle: rgba(238, 245, 255, 0.8);
+  --surface-subtle-solid: #eef5ff;
+  --surface-input: rgba(244, 248, 255, 0.85);
+  --surface-input-focus: #ffffff;
+  --surface-tab-idle: rgba(255, 255, 255, 0.6);
+  --surface-tab-active: rgba(255, 255, 255, 0.95);
+  --surface-visual-stage: linear-gradient(155deg, rgba(235, 244, 255, 0.85), rgba(217, 234, 255, 0.72));
+  --surface-badge-circle: linear-gradient(145deg, #ffffff 0%, #e1eeff 100%);
+  --surface-avatar-ring: #ffffff;
+
+  --surface-notif-unread: rgba(225, 239, 255, 0.85);
+  --surface-notif-read: rgba(245, 249, 255, 0.7);
+
+  --surface-warn-bg: #fff7ed;
+  --surface-warn-border: #fed7aa;
+  --surface-warn-text: #9a3412;
+
+  /* Gradients */
+  --btn-primary-gradient: linear-gradient(90deg, #1a83ff 0%, #0d57df 100%);
+  --btn-primary-hover: linear-gradient(90deg, #258eff 0%, #1060eb 100%);
+  --text-accent-gradient: linear-gradient(90deg, #1b7ff7 0%, #0e54d8 100%);
+
+  /* Shadows */
+  --shadow-soft: 0 12px 36px rgba(13, 55, 133, 0.08);
+  --shadow-card: 0 16px 42px rgba(16, 67, 152, 0.1);
+  --shadow-card-hover: 0 22px 52px rgba(20, 110, 245, 0.16);
+  --shadow-btn: 0 10px 24px rgba(17, 101, 235, 0.28);
+  --shadow-pill: 0 6px 20px rgba(16, 62, 138, 0.08);
+
+  /* Text Colors */
+  --text-primary: #0c2146;
+  --text-secondary: #3f5579;
+  --text-muted: #687fa3;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: rgba(219, 234, 254, 0.8);
+
+  /* Semantic Status */
+  --status-review-bg: #e6f4ff;
+  --status-review-text: #0f62d6;
+  --status-success-bg: #dcfce7;
+  --status-success-text: #15803d;
+  --status-warning-bg: #fef3c7;
+  --status-warning-text: #b45309;
+  --status-error-bg: #fee2e2;
+  --status-error-text: #b91c1c;
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Layout */
+  --container-max: 1220px;
+}
+
+/* ============================================================================
+   DARK MODE — Obsidian Midnight AI Lab + Electric Cyan & Indigo Aurora
+   ============================================================================ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --navy-text: #f0f6ff;
+  --navy-sub: #cde2ff;
+  --blue-primary: #38bdf8;
+  --blue-primary-dark: #1d76f2;
+  --blue-bright: #67e8f9;
+  --blue-cyan: #22d3ee;
+  --blue-soft: rgba(56, 189, 248, 0.14);
+  --blue-tint: rgba(14, 34, 78, 0.72);
+  --blue-ice: #03091a;
+
+  /* Multi-depth Obsidian-Midnight Canvas + Luminous Aurora Nebulas */
+  --bg-sky-hero:
+    radial-gradient(ellipse 55% 48% at 76% 22%, rgba(34, 211, 238, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 48% 42% at 22% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 40% at 62% 76%, rgba(20, 110, 245, 0.2) 0%, transparent 70%),
+    linear-gradient(165deg, #020714 0%, #050f27 48%, #071738 100%);
+
+  --bg-page-canvas: linear-gradient(180deg, #020714 0%, #050f27 50%, #071738 100%);
+  --bg-section-alt-1:
+    radial-gradient(ellipse 60% 50% at 72% 38%, rgba(99, 102, 241, 0.14) 0%, transparent 65%),
+    linear-gradient(180deg, #040c20 0%, #06132e 100%);
+  --bg-section-alt-2:
+    radial-gradient(ellipse 60% 45% at 50% 50%, rgba(34, 211, 238, 0.11) 0%, transparent 68%),
+    linear-gradient(180deg, #06132e 0%, #030a1b 100%);
+  --bg-section-alt-3:
+    radial-gradient(ellipse 50% 45% at 50% 50%, rgba(37, 99, 235, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #030a1b 0%, #061433 100%);
+
+  --bg-auth-left:
+    radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.26) 0%, rgba(99, 102, 241, 0.14) 44%, transparent 72%),
+    linear-gradient(155deg, #040d24 0%, #081942 58%, #0b245c 100%);
+  --bg-auth-right: rgba(6, 15, 38, 0.92);
+
+  --bg-sidebar: linear-gradient(180deg, #020612 0%, #05112c 55%, #081e52 100%);
+  --bg-dash-main:
+    radial-gradient(circle at 84% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+    linear-gradient(160deg, #020714 0%, #051029 60%, #07183c 100%);
+  --bg-footer: linear-gradient(95deg, #010510 0%, #04102c 52%, #071d4d 100%);
+
+  /* High-definition Obsidian Glassmorphism with Crisp Specular Cyan Rim */
+  --glass-bg: rgba(8, 19, 48, 0.68);
+  --glass-bg-strong: rgba(10, 24, 58, 0.84);
+  --glass-border: rgba(96, 186, 255, 0.22);
+  --glass-border-strong: rgba(125, 211, 252, 0.26);
+  --glass-border-blue: rgba(56, 189, 248, 0.28);
+
+  /* Interactive & Subtle Surface Tokens */
+  --surface-nav-pill: rgba(6, 16, 40, 0.78);
+  --surface-nav-scrolled: rgba(3, 9, 24, 0.88);
+  --surface-pill-btn: rgba(11, 27, 64, 0.82);
+  --surface-pill-hover: rgba(18, 42, 96, 0.96);
+  --surface-tile: rgba(10, 24, 58, 0.72);
+  --surface-tile-hover: rgba(16, 38, 88, 0.94);
+  --surface-tile-border: rgba(96, 186, 255, 0.22);
+  --surface-subtle: rgba(12, 30, 72, 0.76);
+  --surface-subtle-solid: rgba(16, 39, 90, 0.9);
+  --surface-input: rgba(4, 12, 32, 0.88);
+  --surface-input-focus: rgba(7, 19, 48, 0.98);
+  --surface-tab-idle: rgba(8, 20, 48, 0.65);
+  --surface-tab-active: rgba(16, 40, 92, 0.96);
+  --surface-visual-stage: transparent;
+  --surface-badge-circle: linear-gradient(145deg, rgba(34, 132, 255, 0.28) 0%, rgba(10, 26, 66, 0.95) 100%);
+  --surface-avatar-ring: rgba(56, 189, 248, 0.55);
+
+  --surface-notif-unread: rgba(24, 68, 152, 0.48);
+  --surface-notif-read: rgba(8, 21, 52, 0.64);
+
+  --surface-warn-bg: rgba(124, 45, 18, 0.34);
+  --surface-warn-border: rgba(251, 146, 60, 0.38);
+  --surface-warn-text: #fed7aa;
+
+  /* Vibrant Electric Cyan-to-Cobalt Gradients */
+  --btn-primary-gradient: linear-gradient(90deg, #0ea5e9 0%, #2563eb 52%, #1d4ed8 100%);
+  --btn-primary-hover: linear-gradient(90deg, #38bdf8 0%, #3b82f6 55%, #2563eb 100%);
+  --text-accent-gradient: linear-gradient(90deg, #67e8f9 0%, #38bdf8 48%, #818cf8 100%);
+
+  /* Deep Ambient + Specular Edge Shadows */
+  --shadow-soft: 0 14px 40px rgba(1, 5, 16, 0.55);
+  --shadow-card: 0 20px 52px rgba(1, 5, 18, 0.65), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+  --shadow-card-hover: 0 24px 60px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(186, 230, 253, 0.26);
+  --shadow-btn: 0 8px 26px rgba(14, 165, 233, 0.4);
+  --shadow-pill: 0 6px 22px rgba(1, 6, 20, 0.52);
+
+  /* Text Colors */
+  --text-primary: #f0f6ff;
+  --text-secondary: #a8c3e8;
+  --text-muted: #7693bf;
+
+  /* Semantic Status */
+  --status-review-bg: rgba(56, 189, 248, 0.16);
+  --status-review-text: #7dd3fc;
+  --status-success-bg: rgba(34, 197, 94, 0.16);
+  --status-success-text: #86efac;
+  --status-warning-bg: rgba(245, 158, 11, 0.18);
+  --status-warning-text: #fcd34d;
+  --status-error-bg: rgba(239, 68, 68, 0.18);
+  --status-error-text: #fca5a5;
+}
