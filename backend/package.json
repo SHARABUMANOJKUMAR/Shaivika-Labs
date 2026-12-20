@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Express REST API backend for Shaivika Labs powered by Supabase",
   "main": "src/index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js"
