@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { RouteSeo } from './components/common/RouteSeo';
 
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
@@ -47,6 +48,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
+        <RouteSeo />
         <ScrollToTop />
         <Routes>
           {/* Public Pages with Shaivika Top Navbar & Deep Blue Wave Footer */}
