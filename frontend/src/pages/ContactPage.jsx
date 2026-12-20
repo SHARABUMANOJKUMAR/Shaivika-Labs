@@ -64,10 +64,10 @@ export function ContactPage() {
                   <Mail size={20} />
                 </span>
                 <a
-                  href="mailto:hello@shaivikalabs.in"
+                  href="mailto:shaivikagroups@gmail.com"
                   style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--navy-text)' }}
                 >
-                  hello@shaivikalabs.in
+                  shaivikagroups@gmail.com
                 </a>
               </div>
 
@@ -76,10 +76,10 @@ export function ContactPage() {
                   <Phone size={20} />
                 </span>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+917981431094"
                   style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--navy-text)' }}
                 >
-                  +91 98765 43210
+                  +91 79814 31094
                 </a>
               </div>
 
