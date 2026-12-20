@@ -414,3 +414,8 @@ select {
     padding: 11px 14px;
   }
 }
+
+#root {
+  overflow-x: clip;
+  width: 100%;
+}

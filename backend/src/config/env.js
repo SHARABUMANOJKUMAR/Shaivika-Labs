@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -21,6 +22,13 @@ export const env = {
   firebaseStorageBucket: process.env.FIREBASE_STORAGE_BUCKET || '',
   firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '',
   firebaseServiceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH || '',
+  cloudinaryUrl: process.env.CLOUDINARY_URL || '',
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  adminUsername: process.env.ADMIN_USERNAME || '',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
+  adminTokenSecret: process.env.ADMIN_TOKEN_SECRET || crypto.randomBytes(32).toString('hex'),
 };
 
 export function getParsedServiceAccount() {
@@ -49,4 +57,11 @@ export function getMissingFirebaseVars() {
 
 export function isFirebaseConfigured() {
   return getMissingFirebaseVars().length === 0;
+}
+
+export function isCloudinaryConfigured() {
+  if (env.cloudinaryUrl && !env.cloudinaryUrl.includes('<your_api_key>')) {
+    return true;
+  }
+  return Boolean(env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret);
 }

@@ -265,14 +265,14 @@ export function CommunityPage({ insideDashboard = false }) {
       ) : members.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No Registered Members Found"
+          title="No Community Members Found"
           description={
             search || category !== 'All'
-              ? 'Try clearing your search or category filter to view registered community members.'
-              : 'Community profiles appear here automatically as members create accounts in Shaivika Labs.'
+              ? 'Try clearing your search or category filter to view community members.'
+              : 'Community members appear here when candidates apply through Join Us → Apply Now.'
           }
-          ctaLabel={user ? 'Update Your Profile' : 'Sign Up & Join'}
-          ctaTo={user ? '/dashboard/profile' : '/sign-up'}
+          ctaLabel="Apply to Join"
+          ctaTo="/join-us"
         />
       ) : (
         <div className="community-cards-grid">

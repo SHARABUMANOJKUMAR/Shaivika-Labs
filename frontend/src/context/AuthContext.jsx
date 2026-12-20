@@ -211,7 +211,7 @@ export function AuthProvider({ children }) {
       projects_count: memberRecord?.projects_count || 0,
       location: memberRecord?.location || '',
       avatar_url: memberRecord?.avatar_url || null,
-      is_public: true,
+      is_public: false,
       created_at: memberRecord?.created_at || new Date().toISOString(),
     };
 
@@ -303,7 +303,7 @@ export function AuthProvider({ children }) {
       location: '',
       linkedin_url: '',
       github_url: '',
-      is_public: true,
+      is_public: false,
       notification_email_updates: true,
       notification_community_alerts: true,
       created_at: now,
@@ -321,7 +321,7 @@ export function AuthProvider({ children }) {
     try {
       await apiRequest('/api/profile/me', {
         method: 'PATCH',
-        body: { full_name: initialProfile.full_name, is_public: true },
+        body: { full_name: initialProfile.full_name, is_public: false },
         requireAuthToken: true,
       });
     } catch {
@@ -340,8 +340,37 @@ export function AuthProvider({ children }) {
         mode: 'signin',
       });
     }
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
     const cred = await signInWithPopup(firebaseAuth, googleProvider);
-    await fetchProfile(cred.user);
+    const existingProfile = await fetchProfile(cred.user);
+    if (!existingProfile && firestoreDb) {
+      const now = new Date().toISOString();
+      const initialProfile = {
+        full_name:
+          cred.user.displayName?.trim() || extractNameFromEmail(cred.user.email || ''),
+        email: (cred.user.email || '').trim().toLowerCase(),
+        avatar_url: cred.user.photoURL || null,
+        role: 'AI Enthusiast',
+        category: 'Innovators',
+        bio: '',
+        skills: [],
+        projects_count: 0,
+        location: '',
+        linkedin_url: '',
+        github_url: '',
+        is_public: false,
+        notification_email_updates: true,
+        notification_community_alerts: true,
+        created_at: now,
+        updated_at: now,
+      };
+      try {
+        await setDoc(doc(firestoreDb, 'profiles', cred.user.uid), initialProfile, { merge: true });
+        setProfile({ id: cred.user.uid, ...initialProfile });
+      } catch {
+        // ignore if Firestore rules or database are not yet provisioned
+      }
+    }
     return { user: normalizeFirebaseUser(cred.user), session: { user: cred.user } };
   }
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, ArrowRight, CheckCircle2, AlertCircle, Camera } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -11,10 +11,13 @@ export function ApplicationModal({ open, onClose, onSubmitted }) {
     email: '',
     role_interest: 'Innovator',
     domain_interest: 'AI & Machine Learning',
+    custom_domain: '',
     skills: '',
     portfolio_url: '',
     motivation: '',
   });
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -26,21 +29,53 @@ export function ApplicationModal({ open, onClose, onSubmitted }) {
         full_name: profile?.full_name || prev.full_name,
         email: user?.email || prev.email,
       }));
+      setPhotoFile(null);
+      setPhotoPreview('');
       setError('');
       setSuccess(false);
     }
   }, [open, profile, user]);
 
+  function handlePhotoPick(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setPhotoPreview(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    const resolvedDomain =
+      form.domain_interest === 'Others' ? form.custom_domain.trim() : form.domain_interest;
+    if (!resolvedDomain) {
+      setError('Please enter your custom primary domain.');
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const fd = new FormData();
+      fd.append('full_name', form.full_name);
+      fd.append('email', form.email);
+      fd.append('role_interest', form.role_interest);
+      fd.append('domain_interest', resolvedDomain);
+      fd.append('skills', form.skills);
+      fd.append('portfolio_url', form.portfolio_url);
+      fd.append('motivation', form.motivation);
+      if (photoFile) {
+        fd.append('profile_photo', photoFile);
+      }
+
       const result = await apiRequest('/api/applications', {
         method: 'POST',
-        body: form,
+        body: fd,
+        isFormData: true,
       });
       setSuccess(true);
+      window.dispatchEvent(new CustomEvent('shaivika-community-updated'));
       onSubmitted?.(result.application);
     } catch (err) {
       setError(err.message);
@@ -154,6 +189,39 @@ export function ApplicationModal({ open, onClose, onSubmitted }) {
                   </div>
                 )}
 
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 14px',
+                    borderRadius: 14,
+                    border: '1px dashed var(--glass-border-blue)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input type="file" accept="image/*" onChange={handlePhotoPick} style={{ display: 'none' }} />
+                  {photoPreview ? (
+                    <img
+                      src={photoPreview}
+                      alt="Profile preview"
+                      style={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <span className="icon-circle-badge" style={{ width: 44, height: 44 }}>
+                      <Camera size={18} />
+                    </span>
+                  )}
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--navy-text)' }}>
+                      {photoPreview ? 'Change Profile Photo' : 'Upload Profile Photo'}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                      Optional · JPG or PNG
+                    </div>
+                  </div>
+                </label>
+
                 <div className="grid-2-col">
                   <div>
                     <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, marginBottom: 6 }}>
@@ -213,9 +281,25 @@ export function ApplicationModal({ open, onClose, onSubmitted }) {
                       <option value="Healthcare">Healthcare</option>
                       <option value="Business">Business</option>
                       <option value="Agriculture">Agriculture</option>
+                      <option value="Others">Others</option>
                     </select>
                   </div>
                 </div>
+
+                {form.domain_interest === 'Others' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, marginBottom: 6 }}>
+                      Custom Primary Domain *
+                    </label>
+                    <input
+                      className="field-input"
+                      required
+                      placeholder="Enter your primary domain (e.g. Robotics, Cybersecurity)"
+                      value={form.custom_domain}
+                      onChange={(e) => setForm({ ...form, custom_domain: e.target.value })}
+                    />
+                  </div>
+                )}
 
                 <div className="grid-2-col">
                   <div>

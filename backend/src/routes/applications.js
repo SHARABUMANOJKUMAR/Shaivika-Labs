@@ -1,9 +1,15 @@
 import express from 'express';
+import multer from 'multer';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { firestore, requireConfiguredFirebase } from '../config/firebase.js';
-import { serializeDocs, sortByDateDesc } from '../lib/firestoreHelpers.js';
+import { saveUploadedFile, serializeDocs, sortByDateDesc } from '../lib/firestoreHelpers.js';
 
 const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+});
 
 /**
  * GET /api/applications
@@ -25,7 +31,7 @@ router.get('/', requireAuth, async (req, res, next) => {
  * POST /api/applications
  * Saves a Join Us application to Cloud Firestore (authenticated or public applicant).
  */
-router.post('/', optionalAuth, async (req, res, next) => {
+router.post('/', optionalAuth, upload.single('profile_photo'), async (req, res, next) => {
   if (!requireConfiguredFirebase(res)) return;
 
   try {
@@ -45,6 +51,16 @@ router.post('/', optionalAuth, async (req, res, next) => {
       });
     }
 
+    let avatarUrl = null;
+    if (req.file) {
+      const uploaded = await saveUploadedFile({
+        folder: 'applications',
+        userId: req.user?.id || 'public',
+        file: req.file,
+      });
+      avatarUrl = uploaded.fileUrl;
+    }
+
     const parsedSkills = Array.isArray(skills)
       ? skills.map((s) => String(s).trim()).filter(Boolean)
       : String(skills || '')
@@ -57,6 +73,7 @@ router.post('/', optionalAuth, async (req, res, next) => {
       user_id: req.user?.id || null,
       full_name: full_name.trim(),
       email: email.trim(),
+      avatar_url: avatarUrl,
       role_interest: role_interest.trim(),
       domain_interest: domain_interest.trim(),
       skills: parsedSkills,

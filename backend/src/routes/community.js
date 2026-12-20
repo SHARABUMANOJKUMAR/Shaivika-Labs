@@ -3,6 +3,7 @@ import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { firestore } from '../config/firebase.js';
 import { isFirebaseConfigured } from '../config/env.js';
 import { serializeDoc, serializeDocs, sortByDateDesc } from '../lib/firestoreHelpers.js';
+import { getCached, setCached } from '../lib/memoryCache.js';
 import {
   registerOrLoginLocalMember,
   updateLocalMemberProfile,
@@ -45,8 +46,43 @@ router.patch('/local-profile', (req, res) => {
 });
 
 /**
+ * GET /api/community/team-spotlight
+ * Public list of Team Spotlight members added via Admin.
+ */
+router.get('/team-spotlight', async (_req, res, next) => {
+  if (!isFirebaseConfigured() || !firestore) {
+    return res.json({ teamMembers: [] });
+  }
+  try {
+    const cached = getCached('team-spotlight:list');
+    if (cached) {
+      return res.json(cached);
+    }
+    const snap = await firestore.collection('team_spotlight').get();
+    const payload = { teamMembers: sortByDateDesc(serializeDocs(snap)) };
+    setCached('team-spotlight:list', payload, 10000);
+    return res.json(payload);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const ROLE_TO_CATEGORY = {
+  Innovator: 'Innovators',
+  Developer: 'Developers',
+  Researcher: 'Researchers',
+  Mentor: 'Mentors',
+};
+
+function mapRoleToCategory(roleInterest) {
+  const clean = String(roleInterest || '').trim();
+  return ROLE_TO_CATEGORY[clean] || 'Innovators';
+}
+
+/**
  * GET /api/community
- * Lists public community profiles from Cloud Firestore (or local store when Firebase isn't configured).
+ * Lists community members who joined through Join Us / Apply Now (Cloud Firestore `applications`),
+ * rather than listing everyone who only signed up or logged in.
  */
 router.get('/', optionalAuth, async (req, res, next) => {
   if (!isFirebaseConfigured() || !firestore) {
@@ -63,22 +99,50 @@ router.get('/', optionalAuth, async (req, res, next) => {
     const { search = '', category = 'All' } = req.query;
     const term = String(search || '').trim().toLowerCase();
 
-    const snap = await firestore.collection('profiles').where('is_public', '==', true).get();
-    let profiles = sortByDateDesc(serializeDocs(snap));
+    const appSnap = await firestore.collection('applications').get();
+    const applications = sortByDateDesc(serializeDocs(appSnap)).filter(
+      (app) => app.status === 'Approved'
+    );
+
+    // Deduplicate by user_id or lowercase email, keeping the latest application
+    const seenKeys = new Set();
+    let members = [];
+
+    for (const app of applications) {
+      const dedupeKey = app.user_id || String(app.email || app.id).trim().toLowerCase();
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+
+      const memberCategory = mapRoleToCategory(app.role_interest);
+      members.push({
+        id: app.user_id || app.id,
+        full_name: app.full_name || 'Community Member',
+        avatar_url: app.avatar_url || null,
+        role: app.role_interest || 'Innovator',
+        category: memberCategory,
+        bio: app.motivation || '',
+        skills: Array.isArray(app.skills) ? app.skills : [],
+        projects_count: 0,
+        location: app.domain_interest || '',
+        linkedin_url: app.portfolio_url || '',
+        github_url: '',
+        created_at: app.created_at,
+      });
+    }
 
     if (category && category !== 'All') {
-      profiles = profiles.filter((p) => p.category === category);
+      members = members.filter((m) => m.category === category);
     }
 
     if (term) {
-      profiles = profiles.filter((p) => {
+      members = members.filter((m) => {
         const hay = [
-          p.full_name,
-          p.role,
-          p.category,
-          p.bio,
-          p.location,
-          ...(Array.isArray(p.skills) ? p.skills : []),
+          m.full_name,
+          m.role,
+          m.category,
+          m.bio,
+          m.location,
+          ...(Array.isArray(m.skills) ? m.skills : []),
         ]
           .filter(Boolean)
           .join(' ')
@@ -116,24 +180,13 @@ router.get('/', optionalAuth, async (req, res, next) => {
       }
     }
 
-    const members = profiles.map((p) => ({
-      id: p.id,
-      full_name: p.full_name,
-      avatar_url: p.avatar_url || null,
-      role: p.role,
-      category: p.category,
-      bio: p.bio || '',
-      skills: Array.isArray(p.skills) ? p.skills : [],
-      projects_count: p.projects_count || 0,
-      location: p.location || '',
-      linkedin_url: p.linkedin_url || '',
-      github_url: p.github_url || '',
-      created_at: p.created_at,
-      connection: connectionsMap[p.id] || null,
-      isSelf: req.user?.id === p.id,
+    const enrichedMembers = members.map((m) => ({
+      ...m,
+      connection: connectionsMap[m.id] || null,
+      isSelf: req.user?.id === m.id,
     }));
 
-    return res.json({ members });
+    return res.json({ members: enrichedMembers });
   } catch (err) {
     return next(err);
   }

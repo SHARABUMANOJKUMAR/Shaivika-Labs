@@ -29,7 +29,7 @@ async function ensureUserProfile(decoded) {
     location: '',
     linkedin_url: '',
     github_url: '',
-    is_public: true,
+    is_public: false,
     notification_email_updates: true,
     notification_community_alerts: true,
     created_at: now,

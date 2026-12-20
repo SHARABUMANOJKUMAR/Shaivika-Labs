@@ -20,6 +20,7 @@ import { LearningPage } from './pages/LearningPage';
 import { EventsPage } from './pages/EventsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AdminPage } from './pages/AdminPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -64,6 +65,9 @@ export default function App() {
             <Route path="/dig-in" element={<AuthPage defaultTab="signin" />} />
             <Route path="/sign-up" element={<AuthPage defaultTab="signup" />} />
           </Route>
+
+          {/* Admin Console (/admin) */}
+          <Route path="/admin" element={<AdminPage />} />
 
           {/* Protected User Dashboard Shell matching 07_dashboard.png */}
           <Route

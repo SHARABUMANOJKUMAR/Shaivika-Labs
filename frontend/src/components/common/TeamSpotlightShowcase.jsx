@@ -5,75 +5,53 @@ import {
   ArrowRight,
   Pause,
   Play,
-  Plus,
-  X,
-  Camera,
-  Trash2,
 } from 'lucide-react';
-import saniaShaikImg from '../../assets/team/sania-shaik.jpg';
 import { useTheme } from '../../context/ThemeContext';
-
-const TEAM_STORAGE_KEY = 'shaivika-minds-team-spotlight-v1';
-
-const DEFAULT_TEAM_MEMBERS = [
-  {
-    id: 'sania-shaik',
-    name: 'Sania Shaik',
-    role: 'Developer · Shaivika Groups',
-    photoUrl: saniaShaikImg,
-    greeting: "Hi! I'm Sania Shaik, a Developer at Shaivika Groups.",
-    description:
-      "I'm passionate about building intelligent solutions, collaborating across ideas, and turning bold concepts into real impact. Welcome to Minds Together!",
-    isDefault: true,
-  },
-];
+import { apiRequest } from '../../lib/api';
 
 function formatIndex(num) {
   return String(num).padStart(2, '0');
 }
 
+function getInitials(name) {
+  return String(name || 'SL')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}
+
 export function TeamSpotlightShowcase() {
   const { isDark } = useTheme();
-
-  const [customMembers, setCustomMembers] = useState(() => {
-    try {
-      const saved = localStorage.getItem(TEAM_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [];
-  });
-
-  const members = [...DEFAULT_TEAM_MEMBERS, ...customMembers];
+  const [members, setMembers] = useState([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const [motionKey, setMotionKey] = useState(0);
-  const [showAddModal, setShowAddModal] = useState(false);
-
-  const [draft, setDraft] = useState({
-    name: '',
-    role: '',
-    description: '',
-    photoUrl: '',
-  });
-  const [formError, setFormError] = useState('');
 
   const safeIndex = activeIndex >= members.length ? 0 : activeIndex;
   const activeMember = members[safeIndex];
 
   useEffect(() => {
-    try {
-      localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(customMembers));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [customMembers]);
+    let mounted = true;
+    const loadTeam = () => {
+      apiRequest('/api/community/team-spotlight')
+        .then((res) => {
+          if (mounted && Array.isArray(res?.teamMembers)) {
+            setMembers(res.teamMembers);
+          }
+        })
+        .catch(() => {});
+    };
+    loadTeam();
+    window.addEventListener('shaivika-team-spotlight-updated', loadTeam);
+    return () => {
+      mounted = false;
+      window.removeEventListener('shaivika-team-spotlight-updated', loadTeam);
+    };
+  }, []);
 
   useEffect(() => {
     if (isPaused || members.length <= 1) return undefined;
@@ -111,52 +89,8 @@ export function TeamSpotlightShowcase() {
     setActiveIndex(idx);
   }
 
-  function handlePhotoPick(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setDraft((prev) => ({ ...prev, photoUrl: String(reader.result || '') }));
-      setFormError('');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function handleAddMember(e) {
-    e.preventDefault();
-    if (!draft.name.trim() || !draft.role.trim()) {
-      setFormError('Please enter both name and role.');
-      return;
-    }
-
-    const cleanName = draft.name.trim();
-    const cleanRole = draft.role.trim();
-    const cleanDesc =
-      draft.description.trim() ||
-      `I'm excited to collaborate, share ideas, and build meaningful innovations with the Shaivika Labs community. Welcome to Minds Together!`;
-
-    const newMember = {
-      id: `member-${Date.now()}`,
-      name: cleanName,
-      role: cleanRole,
-      photoUrl: draft.photoUrl || saniaShaikImg,
-      greeting: `Hi! I'm ${cleanName}, ${cleanRole}.`,
-      description: cleanDesc,
-      isDefault: false,
-    };
-
-    const nextTotal = members.length + 1;
-    setCustomMembers((prev) => [...prev, newMember]);
-    setDirection(1);
-    setActiveIndex(nextTotal - 1);
-    setDraft({ name: '', role: '', description: '', photoUrl: '' });
-    setFormError('');
-    setShowAddModal(false);
-  }
-
-  function handleRemoveMember(id) {
-    setCustomMembers((prev) => prev.filter((m) => m.id !== id));
-    setActiveIndex(0);
+  if (members.length === 0 || !activeMember) {
+    return null;
   }
 
   return (
@@ -165,32 +99,11 @@ export function TeamSpotlightShowcase() {
       <div aria-hidden="true" className="team-spotlight-aura-right" />
       <div aria-hidden="true" className="team-spotlight-aura-left" />
 
-      {/* Top Subtle Action */}
+      {/* Top Subtle Label */}
       <div className="team-spotlight-topbar">
         <span className="eyebrow-pill" style={{ fontSize: '0.74rem', padding: '5px 12px' }}>
           Shaivika Team Spotlight
         </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {!activeMember.isDefault && (
-            <button
-              type="button"
-              onClick={() => handleRemoveMember(activeMember.id)}
-              className="btn-outline-pill"
-              style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-              title="Remove custom member"
-            >
-              <Trash2 size={13} /> Remove
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="btn-outline-pill"
-            style={{ padding: '6px 14px', fontSize: '0.8rem' }}
-          >
-            <Plus size={14} /> Add Member
-          </button>
-        </div>
       </div>
 
       {/* Main Split Stage Matching Reference Layout */}
@@ -282,11 +195,17 @@ export function TeamSpotlightShowcase() {
               >
                 <div className="team-portrait-ring">
                   <div className="team-portrait-frame">
-                    <img
-                      src={activeMember.photoUrl}
-                      alt={activeMember.name}
-                      className="team-portrait-img"
-                    />
+                    {activeMember.photoUrl ? (
+                      <img
+                        src={activeMember.photoUrl}
+                        alt={activeMember.name}
+                        className="team-portrait-img"
+                      />
+                    ) : (
+                      <div className="team-portrait-fallback" aria-label={activeMember.name}>
+                        <span>{getInitials(activeMember.name)}</span>
+                      </div>
+                    )}
                     {!isPaused && <div aria-hidden="true" className="team-portrait-sheen" />}
                   </div>
                 </div>
@@ -426,121 +345,6 @@ export function TeamSpotlightShowcase() {
           <span className="team-counter-total">{formatIndex(members.length)}</span>
         </div>
       </div>
-
-      {/* Optional Add Member Modal */}
-      {showAddModal && (
-        <div className="team-modal-backdrop" role="dialog" aria-modal="true" aria-label="Add team member">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="glass-card-strong team-modal-card"
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Add Team Member</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="team-circle-btn"
-                style={{ width: 34, height: 34 }}
-                aria-label="Close modal"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddMember} style={{ display: 'grid', gap: 14 }}>
-              <label className="team-upload-picker">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoPick}
-                  style={{ display: 'none' }}
-                />
-                {draft.photoUrl ? (
-                  <img
-                    src={draft.photoUrl}
-                    alt="Preview"
-                    style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover' }}
-                  />
-                ) : (
-                  <span className="icon-circle-badge" style={{ width: 46, height: 46 }}>
-                    <Camera size={18} />
-                  </span>
-                )}
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--navy-text)' }}>
-                    {draft.photoUrl ? 'Change Photo' : 'Upload Member Photo'}
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Portrait or square image
-                  </div>
-                </div>
-              </label>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  Full Name
-                </label>
-                <input
-                  className="field-input"
-                  placeholder="e.g. Sania Shaik"
-                  value={draft.name}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  Role & Organization
-                </label>
-                <input
-                  className="field-input"
-                  placeholder="e.g. Developer · Shaivika Groups"
-                  value={draft.role}
-                  onChange={(e) => setDraft({ ...draft, role: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 5 }}>
-                  Short Description (optional)
-                </label>
-                <textarea
-                  className="field-textarea"
-                  style={{ minHeight: 84 }}
-                  placeholder="Brief bio or welcome note..."
-                  value={draft.description}
-                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-                />
-              </div>
-
-              {formError && (
-                <p style={{ color: 'var(--status-error-text)', fontSize: '0.84rem', fontWeight: 600 }}>
-                  {formError}
-                </p>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="btn-outline-pill"
-                  style={{ padding: '9px 18px', fontSize: '0.86rem' }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn-primary-pill"
-                  style={{ padding: '9px 22px', fontSize: '0.86rem' }}
-                >
-                  Add to Spotlight
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </div>
-      )}
 
       <style>{`
         .team-spotlight-wrapper {
@@ -702,6 +506,22 @@ export function TeamSpotlightShowcase() {
           max-height: 430px;
           object-fit: contain;
           display: block;
+        }
+        .team-portrait-fallback {
+          width: 220px;
+          height: 270px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 3.5rem;
+          font-weight: 800;
+          letter-spacing: 0.04em;
+          color: var(--brand-primary, #146ef5);
+          background: ${
+            isDark
+              ? 'radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.9))'
+              : 'radial-gradient(circle at 50% 35%, rgba(44, 199, 255, 0.2), rgba(241, 245, 249, 0.95))'
+          };
         }
         .team-portrait-sheen {
           position: absolute;

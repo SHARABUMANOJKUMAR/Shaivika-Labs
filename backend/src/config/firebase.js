@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import admin from 'firebase-admin';
+import { initializeApp, getApps, getApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { getStorage } from 'firebase-admin/storage';
@@ -48,16 +48,16 @@ if (isFirebaseConfigured()) {
     const serviceAccount = resolveServiceAccountCredential();
     if (!serviceAccount) {
       initError = 'Firebase service account credentials could not be loaded.';
-    } else if (admin.apps.length > 0) {
-      appInstance = admin.app();
+    } else if (getApps().length > 0) {
+      appInstance = getApp();
     } else {
       const options = {
-        credential: admin.credential.cert(serviceAccount),
+        credential: cert(serviceAccount),
       };
       if (env.firebaseStorageBucket) {
         options.storageBucket = env.firebaseStorageBucket;
       }
-      appInstance = admin.initializeApp(options);
+      appInstance = initializeApp(options);
     }
   } catch (err) {
     initError = err.message;

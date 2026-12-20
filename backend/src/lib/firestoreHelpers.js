@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { firebaseStorageBucket } from '../config/firebase.js';
+import { firebaseStorageBucket, firestore } from '../config/firebase.js';
+import { isCloudinaryConfigured } from '../config/env.js';
+import { uploadBufferToCloudinary } from '../config/cloudinary.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,13 +51,64 @@ export function sortByDateAsc(items, field = 'event_date') {
   });
 }
 
+const FIRESTORE_CHUNK_SIZE = 500000;
+
 /**
- * Uploads a file to Firebase Storage when configured, or falls back to local disk
- * under /uploads so attachments and avatars also work on Firebase Spark plans.
+ * Uploads a file (images, docs, PDFs, general files) directly to Cloud Firestore
+ * (`uploaded_files` collection, chunked automatically for files > 500 KB base64)
+ * so all media persists in Firestore without requiring Firebase Storage billing.
+ * Falls back to local disk under /uploads if Firestore is not configured.
  */
 export async function saveUploadedFile({ folder, userId, file }) {
   const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
   const relativePath = `${folder}/${userId}/${Date.now()}-${safeName}`;
+
+  if (firestore) {
+    const base64 = file.buffer.toString('base64');
+    const now = new Date().toISOString();
+    const isChunked = base64.length > FIRESTORE_CHUNK_SIZE;
+
+    const docRef = await firestore.collection('uploaded_files').add({
+      filename: safeName,
+      content_type: file.mimetype || 'application/octet-stream',
+      size_bytes: file.size || file.buffer.length,
+      folder,
+      user_id: userId,
+      is_chunked: isChunked,
+      data_base64: isChunked ? '' : base64,
+      created_at: now,
+    });
+
+    if (isChunked) {
+      const chunks = [];
+      for (let i = 0; i < base64.length; i += FIRESTORE_CHUNK_SIZE) {
+        chunks.push({ index: chunks.length, data: base64.slice(i, i + FIRESTORE_CHUNK_SIZE) });
+      }
+      await Promise.all(
+        chunks.map((chunk) =>
+          docRef.collection('chunks').doc(String(chunk.index).padStart(5, '0')).set(chunk)
+        )
+      );
+    }
+
+    return {
+      filePath: `firestore:${docRef.id}`,
+      fileUrl: `/api/files/${docRef.id}`,
+    };
+  }
+
+  if (isCloudinaryConfigured()) {
+    try {
+      const uploaded = await uploadBufferToCloudinary({
+        buffer: file.buffer,
+        folder: `${folder}/${userId}`,
+        filename: safeName,
+      });
+      return { filePath: uploaded.filePath, fileUrl: uploaded.fileUrl };
+    } catch (err) {
+      console.warn('[Cloudinary upload fallback]', err.message);
+    }
+  }
 
   if (firebaseStorageBucket) {
     try {

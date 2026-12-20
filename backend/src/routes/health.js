@@ -1,5 +1,5 @@
 import express from 'express';
-import { getMissingFirebaseVars, isFirebaseConfigured } from '../config/env.js';
+import { getMissingFirebaseVars, isCloudinaryConfigured, isFirebaseConfigured } from '../config/env.js';
 import { firestore, firebaseInitError } from '../config/firebase.js';
 
 const router = express.Router();
@@ -25,6 +25,7 @@ router.get('/', async (_req, res) => {
     service: 'shaivika-labs-api',
     database: 'firebase-firestore',
     firebaseConfigured: configured,
+    cloudinaryConfigured: isCloudinaryConfigured(),
     databaseConnected,
     missingEnvVars,
     dbError,
