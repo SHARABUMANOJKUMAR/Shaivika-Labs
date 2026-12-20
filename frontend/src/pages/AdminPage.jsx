@@ -1684,16 +1684,16 @@ export function AdminPage() {
               </div>
             </div>
 
-            {/* Separate: Registered Users — Admin Access Control */}
+            {/* Separate: Registered Users */}
             <div className="glass-card-strong" style={{ padding: 22 }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: 6 }}>
-                Registered Users — Admin Access Control
+                Registered Users
               </h3>
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
-                Manage registered user accounts, assign or revoke Admin access, view, edit, or delete.
+                Manage registered user accounts — view details, edit, or delete.
               </p>
               {members.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No registered users or team members yet.</p>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No registered users yet.</p>
               ) : (
                 <div style={{ display: 'grid', gap: 10 }}>
                   {members.map((m) => (
@@ -1708,7 +1708,7 @@ export function AdminPage() {
                         )}
                         <div>
                           <div style={{ fontWeight: 800 }}>
-                            {m.full_name || 'Member'} {m.is_admin ? '· Admin' : ''}
+                            {m.full_name || 'Member'}
                           </div>
                           <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                             {m.email ? `${m.email} · ` : ''}{m.role || 'Member'}
@@ -1716,15 +1716,6 @@ export function AdminPage() {
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          disabled={busyId === m.id}
-                          onClick={() => handleToggleAdmin(m)}
-                          className={m.is_admin ? 'btn-primary-pill' : 'btn-outline-pill'}
-                          style={{ padding: '6px 14px', fontSize: '0.8rem' }}
-                        >
-                          <ShieldCheck size={14} /> {m.is_admin ? 'Revoke Admin' : 'Make Admin'}
-                        </button>
                         <button
                           type="button"
                           disabled={busyId === m.id}

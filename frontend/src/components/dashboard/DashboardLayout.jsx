@@ -216,8 +216,10 @@ export function DashboardLayout({ title, subtitle, unreadCount = 0, children }) 
           flex-direction: column;
           box-shadow: 8px 0 32px rgba(4, 21, 56, 0.28);
           border-right: 1px solid rgba(84, 168, 255, 0.14);
-          position: sticky;
+          position: fixed;
           top: 0;
+          left: 0;
+          bottom: 0;
           height: 100dvh;
           overflow-y: auto;
           z-index: 60;
@@ -258,7 +260,8 @@ export function DashboardLayout({ title, subtitle, unreadCount = 0, children }) 
         .dash-main {
           flex: 1;
           min-width: 0;
-          padding: 24px 32px 44px;
+          margin-left: 256px;
+          padding: 28px 36px 48px;
         }
         .dash-topbar {
           display: flex;
@@ -310,6 +313,7 @@ export function DashboardLayout({ title, subtitle, unreadCount = 0, children }) 
             display: inline-flex;
           }
           .dash-main {
+            margin-left: 0;
             padding: 18px 16px 36px;
           }
         }
