@@ -536,64 +536,27 @@ router.get('/events/:id/applicants', requireAdmin, async (req, res, next) => {
 
 /**
  * GET /api/admin/members
- * Unified list of Registered Users (`profiles`) and Team Spotlight Members (`team_spotlight`)
- * for Admin Access Control + View / Edit / Delete.
+ * Lists Registered Users (`profiles`) separately from Team Spotlight Members (`team_spotlight`).
  */
 router.get('/members', requireAdmin, async (_req, res, next) => {
   if (!requireConfiguredFirebase(res)) return;
   try {
-    const [profilesSnap, teamSnap] = await Promise.all([
-      firestore.collection('profiles').get(),
-      firestore.collection('team_spotlight').get(),
-    ]);
+    const profilesSnap = await firestore.collection('profiles').get();
+    const profiles = serializeDocs(profilesSnap).map((p) => ({
+      id: p.id,
+      profile_id: p.id,
+      team_member_id: null,
+      full_name: p.full_name || 'Member',
+      email: p.email || '',
+      role: p.role || 'Member',
+      description: p.bio || '',
+      photoUrl: p.avatar_url || '',
+      is_admin: Boolean(p.is_admin),
+      is_team_member: false,
+      created_at: p.created_at || null,
+    }));
 
-    const profiles = serializeDocs(profilesSnap);
-    const teamMembers = serializeDocs(teamSnap);
-
-    const unified = [];
-    const matchedTeamIds = new Set();
-
-    for (const p of profiles) {
-      const linkedTeam = teamMembers.find(
-        (t) =>
-          (t.profile_id && t.profile_id === p.id) ||
-          (t.email && p.email && t.email.toLowerCase() === p.email.toLowerCase())
-      );
-      if (linkedTeam) matchedTeamIds.add(linkedTeam.id);
-
-      unified.push({
-        id: p.id,
-        profile_id: p.id,
-        team_member_id: linkedTeam?.id || null,
-        full_name: p.full_name || linkedTeam?.name || 'Member',
-        email: p.email || linkedTeam?.email || '',
-        role: p.role || linkedTeam?.role || 'Member',
-        description: p.bio || linkedTeam?.description || '',
-        photoUrl: p.avatar_url || linkedTeam?.photoUrl || '',
-        is_admin: Boolean(p.is_admin),
-        is_team_member: Boolean(linkedTeam),
-        created_at: p.created_at || linkedTeam?.created_at || null,
-      });
-    }
-
-    for (const t of teamMembers) {
-      if (matchedTeamIds.has(t.id)) continue;
-      unified.push({
-        id: t.id,
-        profile_id: t.profile_id || null,
-        team_member_id: t.id,
-        full_name: t.name || 'Team Member',
-        email: t.email || '',
-        role: t.role || 'Team Member',
-        description: t.description || '',
-        photoUrl: t.photoUrl || '',
-        is_admin: Boolean(t.is_admin),
-        is_team_member: true,
-        created_at: t.created_at || null,
-      });
-    }
-
-    return res.json({ members: sortByDateDesc(unified) });
+    return res.json({ members: sortByDateDesc(profiles) });
   } catch (err) {
     return next(err);
   }

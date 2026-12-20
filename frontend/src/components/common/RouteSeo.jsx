@@ -5,54 +5,73 @@ const SITE_ORIGIN = 'https://shaivika-labs.vercel.app';
 
 const ROUTE_SEO = {
   '/': {
-    title: 'Shaivika Labs — Where Enthusiasm Meets Technology',
+    title: 'Shaivika Labs | AI Innovation Lab India — Ideas to Products',
     description:
-      'Shaivika Labs is a collaborative AI innovation, learning, and community ecosystem uniting students, developers, researchers, and mentors.',
+      "Shaivika Labs is India's AI innovation lab turning student ideas into real products. Research, prototypes, hackathons & startup support. Join us.",
+    keywords:
+      'Shaivika Labs, AI innovation lab India, innovation lab India, AI research lab India, startup innovation hub India, student innovation lab, AI product development lab, innovation centre Andhra Pradesh',
   },
   '/about': {
-    title: 'About Us | Shaivika Labs',
+    title: 'About Shaivika Labs | Innovation Lab India & Research',
     description:
-      'Learn about Shaivika Labs, our mission under Shaivika Groups, and how we unite AI education, innovation, and community collaboration.',
+      'Learn about Shaivika Labs, our AI research and innovation lab in Kadapa, Andhra Pradesh, and how Shaivika Groups empowers student startups and builders.',
+    keywords:
+      'innovation lab India, research and innovation lab, Shaivika Labs, Shaivika Groups, innovation lab Kadapa, AI innovation hub Andhra Pradesh',
   },
   '/ecosystem': {
-    title: 'AI Ecosystem Worlds | Shaivika Labs',
+    title: 'Student Innovation Programs & AI Ecosystem | Shaivika Labs',
     description:
-      'Explore 8 interactive AI Ecosystem Worlds: Education, Healthcare, Business, Agriculture, Robotics, Climate, Cybersecurity, and Creative AI.',
+      'Explore student innovation programs, startup incubation support in India, and 8 AI ecosystem worlds from Education and Healthcare to Robotics.',
+    keywords:
+      'student innovation programs, startup incubation support India, AI project development for students, B.Tech project support AI, final year project AI India',
   },
   '/learning': {
-    title: 'AI Learning Paths | Shaivika Labs',
+    title: 'AI Learning & Research Programs India | Shaivika Labs',
     description:
-      'Structured AI and engineering learning paths curated for builders, students, and researchers at Shaivika Labs.',
+      'AI research opportunities for B.Tech students, free AI tools, and practical engineering tracks to build real-world AI products.',
+    keywords:
+      'AI research opportunities for B.Tech students, free AI tools for students India, student innovation programs India 2026',
   },
   '/innovation': {
-    title: 'Innovation Hub | Shaivika Labs',
+    title: 'Student Innovation Showcase & AI Projects India | Shaivika Labs',
     description:
-      'Submit and explore AI ideas, prototypes, and research papers in the Shaivika Labs Innovation Hub.',
+      'Submit AI ideas, prototypes, and final-year research projects. Idea-to-product MVP development and student innovation showcase in India.',
+    keywords:
+      'AI projects India, student innovation showcase, idea to product development, MVP development India, AI prototype development',
   },
   '/minds-together': {
-    title: 'Minds Together — Community Members | Shaivika Labs',
+    title: 'Minds Together — Innovators & Builders | Shaivika Labs',
     description:
-      'Meet verified Shaivika Labs community members, innovators, developers, researchers, and mentors.',
+      'Meet verified Shaivika Labs community members, student innovators, developers, researchers, and mentors across India.',
+    keywords:
+      'Shaivika Labs innovation, student innovation lab, startup mentoring India, research lab for student innovators',
   },
   '/community': {
     title: 'Community Members | Shaivika Labs',
     description:
-      'Connect with approved builders, developers, and AI innovators across Shaivika Labs.',
+      'Connect with approved AI builders, developers, and startup mentors across Shaivika Labs.',
+    keywords: 'Shaivika Labs community, student innovation Andhra Pradesh, startup mentoring India',
   },
   '/events': {
-    title: 'Events, Workshops & Hackathons | Shaivika Labs',
+    title: 'Hackathon India & Innovation Events Andhra Pradesh | Shaivika Labs',
     description:
-      'Discover and apply for upcoming AI workshops, hackathons, and community talks at Shaivika Labs.',
+      'Join AI hackathons in India, workshops, and student innovation events in Kadapa and Andhra Pradesh hosted by Shaivika Labs.',
+    keywords:
+      'hackathon India, innovation events Andhra Pradesh, hackathon innovation lab, innovation hub for students in Kadapa',
   },
   '/join-us': {
-    title: 'Join Us — Apply to Shaivika Labs',
+    title: 'Join Shaivika Labs | AI Internship & Innovation Lab India',
     description:
-      'Apply to join Shaivika Labs as an Innovator, Developer, Researcher, Mentor, or Learner.',
+      'Apply to join Shaivika Labs — AI internship opportunities, student startup support, and hands-on product innovation in India.',
+    keywords:
+      'AI internship India, join innovation lab, AI internship with certificate India, student startup support, startup support for students Andhra Pradesh',
   },
   '/contact': {
-    title: 'Contact Us | Shaivika Labs',
+    title: 'Contact Shaivika Labs | Innovation Lab Kadapa, Andhra Pradesh',
     description:
-      'Get in touch with the Shaivika Labs team for partnerships, events, or community inquiries.',
+      'Contact Shaivika Labs in Kadapa, Andhra Pradesh for AI product development, student innovation programs, and startup incubation support.',
+    keywords:
+      'innovation lab Kadapa, AI lab Kadapa, startup hub Kadapa, innovation centre Andhra Pradesh, AI company Andhra Pradesh, tech innovation Rayalaseema',
   },
   '/dig-in': {
     title: 'Sign In | Shaivika Labs',
@@ -85,15 +104,16 @@ export function RouteSeo() {
     if (!meta && domainMatch) {
       const domainName = domainMatch[1].charAt(0).toUpperCase() + domainMatch[1].slice(1);
       meta = {
-        title: `${domainName} AI World | Shaivika Labs Ecosystem`,
-        description: `Explore leading ${domainName} AI platforms, focus areas, and real-world innovations inside Shaivika Labs.`,
+        title: `${domainName} AI World | Shaivika Labs India`,
+        description: `Explore ${domainName} AI innovation, student research projects, and real-world platforms in Shaivika Labs India.`,
+        keywords: `${domainName} AI India, AI innovation lab India, student research projects India`,
       };
     }
     if (!meta) {
       meta = {
-        title: isPrivate ? 'Console | Shaivika Labs' : 'Shaivika Labs — Where Enthusiasm Meets Technology',
+        title: isPrivate ? 'Console | Shaivika Labs' : 'Shaivika Labs | AI Innovation Lab India — Ideas to Products',
         description:
-          'Shaivika Labs unified AI ecosystem for learning, innovation, events, and community collaboration.',
+          "Shaivika Labs is India's AI innovation lab turning student ideas into real products. Research, prototypes, hackathons & startup support.",
       };
     }
 
@@ -109,6 +129,9 @@ export function RouteSeo() {
     canonical.setAttribute('href', canonicalUrl);
 
     setMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    if (meta.keywords) {
+      setMetaTag('meta[name="keywords"]', 'name', 'keywords', meta.keywords);
+    }
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);

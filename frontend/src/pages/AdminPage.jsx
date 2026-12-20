@@ -637,13 +637,9 @@ export function AdminPage() {
       setTeamMembers((prev) => [res.teamMember, ...prev]);
       setTeamForm({ name: '', role: '', description: '', photoFile: null, photoPreview: '' });
       window.dispatchEvent(new CustomEvent('shaivika-team-spotlight-updated'));
-      const [ov, memList] = await Promise.all([
-        adminRequest('/api/admin/overview', { token }),
-        adminRequest('/api/admin/members', { token }),
-      ]);
+      const ov = await adminRequest('/api/admin/overview', { token });
       setOverview(ov.overview);
-      setMembers(memList.members || []);
-      setNotice('Team member added.');
+      setNotice('Team member added to Team Spotlight.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -1617,15 +1613,84 @@ export function AdminPage() {
                   </button>
                 </div>
               </form>
+
+              <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
+                {teamMembers.length === 0 ? (
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+                    No Team Spotlight members added yet.
+                  </p>
+                ) : (
+                  teamMembers.map((tm) => {
+                    const asMember = {
+                      id: tm.id,
+                      profile_id: null,
+                      team_member_id: tm.id,
+                      full_name: tm.name,
+                      email: tm.email || '',
+                      role: tm.role,
+                      description: tm.description || '',
+                      photoUrl: tm.photoUrl || '',
+                      is_admin: Boolean(tm.is_admin),
+                      is_team_member: true,
+                    };
+                    return (
+                      <div key={tm.id} className="glass-card" style={{ padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          {tm.photoUrl ? (
+                            <img src={tm.photoUrl} alt={tm.name} style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover' }} />
+                          ) : (
+                            <span className="icon-circle-badge" style={{ width: 44, height: 44, fontWeight: 800 }}>
+                              {tm.name?.[0]?.toUpperCase() || 'T'}
+                            </span>
+                          )}
+                          <div>
+                            <div style={{ fontWeight: 800 }}>{tm.name}</div>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{tm.role}</div>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            disabled={busyId === tm.id}
+                            onClick={() => setViewMember(asMember)}
+                            className="btn-outline-pill"
+                            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                          >
+                            <Eye size={14} /> View
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === tm.id}
+                            onClick={() => startEditMember(asMember)}
+                            className="btn-outline-pill"
+                            style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                          >
+                            <Pencil size={14} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === tm.id}
+                            onClick={() => handleDeleteTeamMember(tm.id)}
+                            className="btn-outline-pill"
+                            style={{ padding: '6px 12px', fontSize: '0.8rem', color: 'var(--status-error-text)' }}
+                          >
+                            <Trash2 size={14} /> Delete
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
 
-            {/* Decide Who Becomes Admin + View / Edit / Delete */}
+            {/* Separate: Registered Users — Admin Access Control */}
             <div className="glass-card-strong" style={{ padding: 22 }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginBottom: 6 }}>
                 Registered Users — Admin Access Control
               </h3>
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
-                Includes all registered users and Team Spotlight members. Manage admin access, view details, edit, or delete from both databases.
+                Manage registered user accounts, assign or revoke Admin access, view, edit, or delete.
               </p>
               {members.length === 0 ? (
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No registered users or team members yet.</p>

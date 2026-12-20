@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  BookOpen,
+  CalendarDays,
   Lightbulb,
   Users,
   Infinity as InfinityIcon,
@@ -22,7 +22,7 @@ export function HomePage() {
   const [stats, setStats] = useState({
     loading: true,
     configured: false,
-    learningPaths: null,
+    eventsCount: null,
     innovators: null,
     communityMembers: null,
   });
@@ -36,7 +36,7 @@ export function HomePage() {
         setStats({
           loading: false,
           configured: Boolean(res.configured && res.schemaReady !== false),
-          learningPaths: res.learningPaths,
+          eventsCount: res.eventsCount,
           innovators: res.innovators,
           communityMembers: res.communityMembers,
         });
@@ -52,9 +52,9 @@ export function HomePage() {
 
   const statItems = [
     {
-      icon: BookOpen,
-      value: stats.loading ? '...' : stats.learningPaths !== null ? String(stats.learningPaths) : '—',
-      label: 'Learning Paths',
+      icon: CalendarDays,
+      value: stats.loading ? '...' : stats.eventsCount !== null ? String(stats.eventsCount) : '—',
+      label: 'Events',
     },
     {
       icon: Lightbulb,
@@ -432,6 +432,47 @@ export function HomePage() {
             padding: 24px 18px;
           }
         }
+      {/* FAQ SECTION FOR STUDENT & AI SEARCH DISCOVERY */}
+      <section className="page-section" style={{ paddingTop: 20 }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+            <span className="eyebrow-pill" style={{ marginBottom: 10 }}>
+              Frequently Asked Questions
+            </span>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.2rem)', fontWeight: 800 }}>
+              Research &amp; Innovation Programs · Student Innovation FAQ
+            </h2>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
+            <div className="glass-card-strong" style={{ padding: 22 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>What is Shaivika Labs?</h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Shaivika Labs is an AI innovation lab and startup innovation hub in India under Shaivika Groups that helps students, developers, and researchers turn ideas into real AI products, prototypes, and startups.
+              </p>
+            </div>
+            <div className="glass-card-strong" style={{ padding: 22 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>How can students join?</h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Students and builders can apply online through the <Link to="/join-us" style={{ color: 'var(--blue-primary)', fontWeight: 700 }}>Join Us</Link> page as an Innovator, Developer, Researcher, Mentor, or Learner, or register for upcoming hackathons on <Link to="/events" style={{ color: 'var(--blue-primary)', fontWeight: 700 }}>Events</Link>.
+              </p>
+            </div>
+            <div className="glass-card-strong" style={{ padding: 22 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>What programs do you offer?</h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                We offer student innovation programs, AI project development for B.Tech and final-year students, MVP and prototype incubation, hackathons, workshops, and mentorship across 8 AI ecosystem domains.
+              </p>
+            </div>
+            <div className="glass-card-strong" style={{ padding: 22 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: 8 }}>Where is Shaivika Labs located?</h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Shaivika Labs is headquartered in Kadapa, Andhra Pradesh, India, operating as an innovation centre for Rayalaseema and collaborating with student innovators nationwide.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       `}</style>
     </div>
   );
