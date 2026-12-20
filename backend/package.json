@@ -8,6 +8,9 @@
   "engines": {
     "node": "22.x"
   },
+  "overrides": {
+    "jose": "4.15.5"
+  },
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js"
